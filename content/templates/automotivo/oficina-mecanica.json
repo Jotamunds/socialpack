@@ -1,4 +1,82 @@
 {
   "label": "Automotivo › Oficina Mecânica",
-  "posts": []
+  "posts": [
+    {
+      "theme": "Apresentação",
+      "headline": "Sua oficina em {cidade}",
+      "subheadline": "Na {nome}, vamos conversar sobre o que seu carro precisa antes de autorizar o serviço.",
+      "cta": "Agende uma avaliação",
+      "caption": "Conheça a {nome}, em {cidade}. Conte o que você percebeu no carro e combine uma avaliação com a gente. Vamos conversar sobre os próximos passos antes de começar o serviço.",
+      "hashtags": [
+        "#oficinamecanica",
+        "#mecanicaautomotiva"
+      ]
+    },
+    {
+      "theme": "Bastidores",
+      "headline": "Como começa uma avaliação",
+      "subheadline": "O relato do motorista ajuda a equipe a decidir por onde começar a inspeção.",
+      "cta": "Veja como funciona",
+      "caption": "Quando o carro chega à oficina, as suas observações ajudam a orientar a inspeção. Dizer quando um ruído aparece, por exemplo, pode dar uma pista sobre a origem. Na {nome}, a primeira etapa é ouvir você.",
+      "hashtags": [
+        "#oficinamecanica",
+        "#bastidores"
+      ]
+    },
+    {
+      "theme": "Dica",
+      "headline": "Percebeu um barulho diferente?",
+      "subheadline": "Anote em que situação o ruído aparece e se ele muda ao frear ou fazer curvas.",
+      "cta": "Fale com a oficina",
+      "caption": "Se você ouviu um ruído diferente, anote quando ele acontece e conte isso na avaliação. Uma descrição simples ajuda a equipe a entender por onde começar. Fale com a {nome}, em {cidade}.",
+      "hashtags": [
+        "#oficinamecanica",
+        "#dicademecanica"
+      ]
+    },
+    {
+      "theme": "Manutenção",
+      "headline": "Quando revisar o carro?",
+      "subheadline": "Confira o prazo indicado no manual e a data da última revisão.",
+      "cta": "Planeje sua revisão",
+      "caption": "O intervalo de manutenção depende do carro e das condições de uso. Separe o manual e as informações da última revisão para conversar com a oficina. A {nome} ajuda você a entender quais itens avaliar.",
+      "hashtags": [
+        "#oficinamecanica",
+        "#revisaoautomotiva"
+      ]
+    },
+    {
+      "theme": "Antes da viagem",
+      "headline": "Vai pegar estrada?",
+      "subheadline": "Pneus, luzes e limpadores são itens que vale conferir antes de sair.",
+      "cta": "Organize sua revisão",
+      "caption": "Vai sair de {cidade} de carro nos próximos dias? Confira os itens de uso diário com antecedência e consulte o manual do veículo. Se notar algo fora do normal, fale com a {nome} para combinar uma avaliação.",
+      "hashtags": [
+        "#oficinamecanica",
+        "#viagemdecarro"
+      ]
+    },
+    {
+      "theme": "Pergunta frequente",
+      "headline": "Acendeu uma luz no painel?",
+      "subheadline": "Identifique o símbolo no manual e siga a orientação indicada para o seu carro.",
+      "cta": "Tire sua dúvida",
+      "caption": "O significado de uma luz no painel varia conforme o veículo e o símbolo. Consulte o manual e siga as instruções do fabricante. Se precisar de uma avaliação, entre em contato com a {nome}.",
+      "hashtags": [
+        "#oficinamecanica",
+        "#paineldocarro"
+      ]
+    },
+    {
+      "theme": "Orçamento",
+      "headline": "O que perguntar no orçamento?",
+      "subheadline": "Peça detalhes do serviço, das peças previstas e do prazo estimado.",
+      "cta": "Fale com a oficina",
+      "caption": "Antes de aprovar um serviço, vale entender o que está incluído no orçamento e quais itens dependem da avaliação. Se tiver dúvidas sobre os próximos passos, converse com a {nome}, em {cidade}.",
+      "hashtags": [
+        "#oficinamecanica",
+        "#orcamentoautomotivo"
+      ]
+    }
+  ]
 }
