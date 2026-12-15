@@ -28,16 +28,6 @@ const labels: Record<CampaignCategory, string> = {
 };
 
 function text(value: string | undefined, fallback: string) { return (value || "").replace(/\s+/g, " ").trim() || fallback; }
-function shortText(value: string, limit = 34) {
-  if (value.length <= limit) return value;
-  const words = value.split(" ");
-  let result = "";
-  for (const word of words) {
-    if (`${result} ${word}`.trim().length > limit) break;
-    result = `${result} ${word}`.trim();
-  }
-  return `${result || value.slice(0, limit - 1)}…`;
-}
 function parts(value: string) {
   const source = text(value, "Qualidade, cuidado e resultado para você.");
   const clauses = source.split(/(?<=[.!?;])\s+/).map((part) => part.replace(/[.!?;:,]+$/g, "").trim()).filter(Boolean);
@@ -140,11 +130,38 @@ function Poster({ data, profile, category }: { data: Data; profile: Profile; cat
   );
 }
 
-function Tiles({ data, profile, category }: { data: Data; profile: Profile; category: CampaignCategory }) {
-  const { primary, secondary, accent } = profile.colors;
-  const cardHeight = data.height > 1200 ? 305 : 250;
-  return <Canvas data={data} style={{ backgroundColor: "#ffffff" }}><Header data={data} profile={profile} category={category} /><div style={{ ...column, position: "absolute", left: 54, top: 145, width: 710 }}><Title data={data} color={INK} width={690} height={data.height > 1200 ? 250 : 220} /><div style={{ marginTop: 10, color: primary, fontSize: 23 }}>{data.subheadline}</div></div><div style={{ ...row, position: "absolute", left: 54, right: 54, top: data.height > 1200 ? 560 : 470, gap: 18, alignItems: "flex-start" }}>{data.parts.map((part, index) => <div key={part} style={{ ...column, width: 312, height: cardHeight, overflow: "hidden", borderRadius: 18, backgroundColor: index === 1 ? secondary : primary, border: `5px solid ${index === 1 ? accent : "#ffffff"}` }}><Photo data={data} width={302} height={cardHeight - 98} /><div style={{ ...row, minHeight: 88, padding: "12px 15px", color: readableOn(index === 1 ? secondary : primary), fontSize: 16, fontWeight: 800, lineHeight: 1.1 }}><span style={{ color: accent, minWidth: 32 }}>0{index + 1}</span><span style={{ flex: 1 }}>{shortText(part)}</span></div></div>)}</div><div style={{ ...row, position: "absolute", left: 54, bottom: 55, gap: 16 }}><Pill background={accent} color={readableOn(accent)}>{data.cta}</Pill><span style={{ color: "#595862", fontSize: 19, fontWeight: 700 }}>{data.handle}</span></div></Canvas>;
+function PhotoFeature({ data, profile, category }: { data: Data; profile: Profile; category: CampaignCategory }) {
+  const { accent } = profile.colors;
+  const margin = 54;
+  const width = data.width - margin * 2;
+  const photoTop = 134;
+  const photoHeight = data.height - 480;
+  const titleTop = photoTop + photoHeight + 27;
+  const titleLh = 1.04;
+  const titleBudget = 138;
+  const titleSize = fitReflow(data.headline, width, titleBudget, 84, 40, titleLh, 0.64);
+
+  return (
+    <Canvas data={data} style={{ backgroundColor: "#ffffff" }}>
+      <Header data={data} profile={profile} category={category} />
+      <Photo
+        data={data}
+        width={width}
+        height={photoHeight}
+        style={{ position: "absolute", top: photoTop, left: margin, borderRadius: 20 }}
+      />
+      <div style={{ ...column, position: "absolute", top: titleTop, left: margin, width }}>
+        <Title data={data} color={INK} width={width} height={titleBudget} size={titleSize} lineHeight={titleLh} />
+        <div style={{ marginTop: 12, color: "#595862", fontSize: 26, lineHeight: 1.28 }}>{data.subheadline}</div>
+      </div>
+      <div style={{ ...row, position: "absolute", left: margin, right: margin, bottom: 55, gap: 16, justifyContent: "space-between" }}>
+        <Pill background={accent} color={readableOn(accent)}>{data.cta}</Pill>
+        <span style={{ color: "#595862", fontSize: 19, fontWeight: 700 }}>{data.handle}</span>
+      </div>
+    </Canvas>
+  );
 }
+
 function Immersive({ data, profile, category }: { data: Data; profile: Profile; category: CampaignCategory }) {
   const { accent } = profile.colors;
   const titleLh = 1.12;
@@ -278,7 +295,7 @@ export function CampaignPostCard({ layout, post, profile, index }: Props) {
   const mode = design.startsWith("campaign:") ? Number(design.slice("campaign:".length)) : 0;
   if (mode === 0) return <Ledger data={data} profile={profile} category={definition.category} />;
   if (mode === 1) return <Poster data={data} profile={profile} category={definition.category} />;
-  if (mode === 2) return <Tiles data={data} profile={profile} category={definition.category} />;
+  if (mode === 2) return <PhotoFeature data={data} profile={profile} category={definition.category} />;
   if (mode === 3) return <Immersive data={data} profile={profile} category={definition.category} />;
   return <Board data={data} profile={profile} category={definition.category} />;
 }
