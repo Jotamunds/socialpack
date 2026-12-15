@@ -22,7 +22,10 @@ export const INK = "#0d0d14";
 
 /** Cor de texto com melhor contraste (escuro ou branco) sobre o fundo informado. */
 export function readableOn(background: string) {
-  return luminance(background) > 0.42 ? INK : "#ffffff";
+  const dark = contrastRatio(INK, background);
+  const light = contrastRatio("#ffffff", background);
+  if (light >= dark && light >= 4.5) return "#ffffff";
+  return dark >= 4.5 ? INK : "#000000";
 }
 
 /** Contraste WCAG entre duas cores hex (`#RGB` ou `#RRGGBB`). */
