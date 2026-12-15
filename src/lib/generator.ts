@@ -392,14 +392,15 @@ function layoutPool(): LayoutCandidate[] {
 /**
  * Sete desenhos diferentes por pacote: cada L0–L6 é um desenho, e L7–L30
  * compartilham os 5 modos. O mesmo desenho não volta no mesmo índice do
- * pacote anterior quando ainda há alternativa. Categoria e ids recentes
- * só desempatam dentro do desenho escolhido.
+ * pacote anterior quando ainda há alternativa. Apresentações priorizam
+ * desenhos com fotos grandes. Os outros temas mantêm a seleção por variedade.
  */
 export function pickCampaignLayouts(
   posts: Pick<PostTemplate, "theme" | "headline" | "subheadline">[],
   company: CompanyProfile,
   history: GenerationHistory,
-  seed: string
+  seed: string,
+  format: PostFormat = "square"
 ): { layouts: number[]; categories: (CampaignCategory | undefined)[] } {
   const random = seededRandom(`${seed}|${company.categoryId}|${company.nicheId}|${company.colors.primary}`);
   const pool = layoutPool();
@@ -409,6 +410,8 @@ export function pickCampaignLayouts(
   const layouts: number[] = [];
   const selectedCategories: (CampaignCategory | undefined)[] = [];
   const allDesigns = [...new Set(pool.map((item) => layoutDesignKey(item.id)))];
+  const presentationIndex = posts.findIndex((post) => normalizeForMatch(post.theme.trim()) === "apresentacao");
+  const presentationDesigns = new Set((format === "story" ? [31, 34] : [33, 34, 35]).map(layoutDesignKey));
 
   const ofDesign = (design: string) => pool.filter((item) => !used.has(item.id) && layoutDesignKey(item.id) === design);
 
@@ -420,6 +423,10 @@ export function pickCampaignLayouts(
     let designs = allDesigns.filter((design) => !usedDesigns.has(design) && ofDesign(design).length > 0);
     const notSameDay = sameDayDesign ? designs.filter((design) => design !== sameDayDesign) : designs;
     if (notSameDay.length > 0) designs = notSameDay;
+    if (index <= presentationIndex) {
+      const suitable = designs.filter((design) => presentationDesigns.has(design) === (index === presentationIndex));
+      if (suitable.length > 0) designs = suitable;
+    }
     const withFreshId = designs.filter((design) =>
       ofDesign(design).some((item) => !recent.has(item.id) && item.id !== previous[index])
     );
@@ -513,7 +520,7 @@ export function generateWeek(
     tipo: tipoLabel,
   };
 
-  const layoutPlan = pickCampaignLayouts(selected, company, history, seed);
+  const layoutPlan = pickCampaignLayouts(selected, company, history, seed, format);
   const packPhotos = pickPackPhotos(company.nicheId, company.categoryId, POSTS_PER_PACK);
   const allowEmojis = Boolean(tone?.emojis);
   const signoff = tone?.signoff?.trim() || "";
