@@ -26,7 +26,7 @@ export const NICHE_SEARCH_QUERIES: Record<string, string[]> = {
   nutricionista: ["healthy nutrition", "wholesome food", "fresh vegetables", "balanced diet", "nutrition planning"],
   psicologia: ["mindful therapy", "calm therapy office", "mental health", "wellness reflection", "peaceful space"],
   fisioterapia: ["physiotherapy", "physical therapy exercise", "rehabilitation clinic", "posture therapy"],
-  "studio-de-pilates": ["pilates reformer", "pilates workout", "pilates studio", "posture training", "mindful movement"],
+  "studio-de-pilates": ["pilates reformer", "pilates workout", "pilates studio", "posture training", "mindful movement"], "oficina-mecanica": ["auto repair shop", "car mechanic workshop", "engine diagnostics", "vehicle inspection", "brake service", "car maintenance garage", "automotive technician"],
 
   // Serviços Profissionais
   imobiliaria: ["luxury apartment", "modern architecture", "interior design", "real estate property", "contemporary home", "luxury penthouse"],
@@ -154,7 +154,7 @@ export const NICHE_PHOTO_POOLS: Record<string, string[]> = {
     "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1080&q=80",
   ],
 
-  // Arquitetura e Interiores
+  "oficina-mecanica": ["https://images.unsplash.com/photo-1792793178803-455e5a544867?w=1080&q=80", "https://images.unsplash.com/photo-1771340012319-0b4fca008b54?w=1080&q=80", "https://images.unsplash.com/photo-1756575527484-2839c593ed84?w=1080&q=80", "https://images.unsplash.com/photo-1717736712592-32616de7dda0?w=1080&q=80", "https://images.unsplash.com/photo-1767339736247-582fcf11442b?w=1080&q=80", "https://images.unsplash.com/photo-1646807284302-170c9505b2e7?w=1080&q=80", "https://images.unsplash.com/photo-1786489785506-9c527aaf908d?w=1080&q=80"],
   arquitetura: [
     "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1080&q=80",
     "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1080&q=80",
