@@ -83,9 +83,28 @@ function Mark({ profile, color = "#ffffff", size = 44 }: { profile: Profile; col
 }
 function Title({ data, color, width, height, serif = false, size, lineHeight }: { data: Data; color: string; width: number; height: number; serif?: boolean; size?: number; lineHeight?: number }) { return <div style={{ color, width, fontFamily: serif ? SERIF : DISPLAY, fontSize: size ?? fit(data.headline, width, height, serif ? 84 : 80, 34), lineHeight: lineHeight ?? (serif ? 0.99 : 0.94), fontWeight: serif ? 900 : 800, wordBreak: "break-word" }}>{data.headline}</div>; }
 function Pill({ children, background, color }: { children: ReactNode; background: string; color: string }) { return <span style={{ ...row, alignSelf: "flex-start", padding: "11px 18px", borderRadius: 999, backgroundColor: background, color, fontSize: 17, lineHeight: 1, fontWeight: 800, letterSpacing: 0.8 }}>{children}</span>; }
-function Header({ data, profile, category, dark = false }: { data: Data; profile: Profile; category: CampaignCategory; dark?: boolean }) {
-  const color = dark ? "#ffffff" : INK;
-  return <div style={{ ...row, position: "absolute", top: 52, left: 54, right: 54, justifyContent: "space-between", color }}><div style={{ ...row, gap: 14 }}><Mark profile={profile} color={color} /><span style={{ color, fontSize: 18, fontWeight: 800, letterSpacing: 1.5 }}>{labels[category]}</span></div><Pill background={dark ? "#ffffff" : profile.colors.primary} color={dark ? profile.colors.primary : readableOn(profile.colors.primary)}>{data.badge.toUpperCase()}</Pill></div>;
+function Header({
+  data, profile, category, dark = false, surface,
+}: {
+  data: Data;
+  profile: Profile;
+  category: CampaignCategory;
+  dark?: boolean;
+  surface?: string;
+}) {
+  const color = surface ? readableOn(surface) : dark ? "#ffffff" : INK;
+  const { primary, accent } = profile.colors;
+  const badgeBackground = dark ? "#ffffff" : surface === primary ? accent : primary;
+
+  return (
+    <div style={{ ...row, position: "absolute", top: 52, left: 54, right: 54, justifyContent: "space-between", color }}>
+      <div style={{ ...row, gap: 14 }}>
+        <Mark profile={profile} color={color} />
+        <span style={{ color, fontSize: 18, fontWeight: 800, letterSpacing: 1.5 }}>{labels[category]}</span>
+      </div>
+      <Pill background={badgeBackground} color={readableOn(badgeBackground)}>{data.badge.toUpperCase()}</Pill>
+    </div>
+  );
 }
 
 function Ledger({ data, profile, category }: { data: Data; profile: Profile; category: CampaignCategory }) {
@@ -98,10 +117,29 @@ function Ledger({ data, profile, category }: { data: Data; profile: Profile; cat
   return <Canvas data={data} style={{ backgroundColor: PAPER }}><div style={{ position: "absolute", left: 0, top: 0, width: 120, height: data.height, backgroundColor: secondary }} /><Photo data={data} width={460} height={photoHeight} style={{ position: "absolute", right: 0, top: 130, borderRadius: "220px 0 0 0", borderLeft: `14px solid ${accent}` }} /><Header data={data} profile={profile} category={category} /><div style={{ ...column, position: "absolute", left: 54, top: 185, width: 525 }}><div style={{ ...column, height: titleBlock }}><Title data={data} color={primary} width={510} height={titleBudget} serif size={titleSize} lineHeight={titleLh} /></div><div style={{ marginTop: 26, color: INK, width: 450, fontSize: 25, lineHeight: 1.3 }}>{data.subheadline}</div></div><div style={{ ...row, position: "absolute", left: 54, bottom: 62, gap: 18 }}><Pill background={INK} color="#ffffff">{data.cta}</Pill><span style={{ color: primary, fontSize: 20, fontWeight: 800 }}>{data.handle}</span></div></Canvas>;
 }
 function Poster({ data, profile, category }: { data: Data; profile: Profile; category: CampaignCategory }) {
-  const { primary, secondary, accent } = profile.colors;
-  const photoHeight = data.height > 1200 ? 720 : 505;
-  return <Canvas data={data} style={{ backgroundColor: primary }}><Photo data={data} width={1080} height={photoHeight} style={{ position: "absolute", bottom: 0 }} /><div style={{ position: "absolute", left: 0, bottom: 0, width: 1080, height: photoHeight, background: `linear-gradient(0deg, ${alpha(INK, 0.68)}, transparent)` }} /><Header data={data} profile={profile} category={category} dark /><div style={{ ...column, position: "absolute", left: 54, top: 170, width: 860 }}><Title data={data} color="#ffffff" width={840} height={data.height > 1200 ? 250 : 185} /><div style={{ marginTop: 20, color: alpha("#ffffff", 0.8), fontSize: 26, lineHeight: 1.27, width: 680 }}>{data.subheadline}</div></div><div style={{ ...row, position: "absolute", left: 54, bottom: 58, padding: "16px 23px", borderRadius: 8, backgroundColor: accent, color: readableOn(accent), fontSize: 23, fontWeight: 800 }}>{data.cta} →</div><div style={{ ...row, position: "absolute", right: 76, top: data.height > 1200 ? 450 : 330, width: 210, height: 210, borderRadius: 105, justifyContent: "center", textAlign: "center", backgroundColor: secondary, color: readableOn(secondary), fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, lineHeight: 0.95, border: "8px solid #ffffff" }}>{data.badge.toUpperCase()}</div></Canvas>;
+  const { primary, accent } = profile.colors;
+  const color = readableOn(primary);
+  const photoTop = Math.round(data.height * 0.44);
+  const photoHeight = data.height - photoTop;
+  const titleLh = 1.04;
+  const titleBudget = photoTop - 246;
+  const titleSize = fitReflow(data.headline, 942, titleBudget, 94, 42, titleLh, 0.60);
+
+  return (
+    <Canvas data={data} style={{ backgroundColor: primary }}>
+      <Header data={data} profile={profile} category={category} surface={primary} />
+      <div style={{ ...column, position: "absolute", left: 54, right: 54, top: 145 }}>
+        <Title data={data} color={color} width={942} height={titleBudget} size={titleSize} lineHeight={titleLh} />
+        <div style={{ marginTop: 18, width: 920, color, fontSize: 27, lineHeight: 1.25 }}>{data.subheadline}</div>
+      </div>
+      <Photo data={data} width={data.width} height={photoHeight} style={{ position: "absolute", left: 0, bottom: 0 }} />
+      <div style={{ ...row, position: "absolute", left: 54, bottom: 58, padding: "16px 23px", borderRadius: 8, backgroundColor: accent, color: readableOn(accent), fontSize: 23, fontWeight: 800 }}>
+        {data.cta} →
+      </div>
+    </Canvas>
+  );
 }
+
 function Tiles({ data, profile, category }: { data: Data; profile: Profile; category: CampaignCategory }) {
   const { primary, secondary, accent } = profile.colors;
   const cardHeight = data.height > 1200 ? 305 : 250;
@@ -118,7 +156,33 @@ function Immersive({ data, profile, category }: { data: Data; profile: Profile; 
 }
 function Board({ data, profile, category }: { data: Data; profile: Profile; category: CampaignCategory }) {
   const { primary, secondary, accent } = profile.colors;
-  return <Canvas data={data} style={{ backgroundColor: secondary }}><Header data={data} profile={profile} category={category} dark /><div style={{ ...column, position: "absolute", left: 54, top: 170, width: 860 }}><Title data={data} color="#ffffff" width={840} height={data.height > 1200 ? 200 : 155} /><div style={{ marginTop: 12, color: alpha("#ffffff", 0.8), fontSize: 24 }}>{data.subheadline}</div></div><div style={{ ...column, position: "absolute", left: 54, right: 54, top: data.height > 1200 ? 500 : 395, gap: 16 }}>{data.parts.map((part, index) => <div key={part} style={{ ...row, minHeight: data.height > 1200 ? 150 : 118, padding: "18px 25px", gap: 24, borderRadius: 18, backgroundColor: index === 1 ? accent : "#ffffff", color: readableOn(index === 1 ? accent : "#ffffff") }}><span style={{ fontFamily: DISPLAY, fontSize: 50, fontWeight: 800 }}>0{index + 1}</span><span style={{ fontSize: 25, lineHeight: 1.14, fontWeight: 700 }}>{part}</span></div>)}</div><Photo data={data} width={220} height={220} style={{ position: "absolute", right: 55, bottom: 55, borderRadius: 110, border: `10px solid ${primary}` }} /><div style={{ ...row, position: "absolute", left: 54, bottom: 55, backgroundColor: primary, color: readableOn(primary), padding: "16px 22px", borderRadius: 8, fontSize: 22, fontWeight: 800 }}>{data.cta}</div></Canvas>;
+  const color = readableOn(secondary);
+  const tall = data.height > 1200;
+
+  return (
+    <Canvas data={data} style={{ backgroundColor: secondary }}>
+      <Header data={data} profile={profile} category={category} surface={secondary} />
+      <div style={{ ...column, position: "absolute", left: 54, top: 170, width: 860 }}>
+        <Title data={data} color={color} width={840} height={tall ? 200 : 155} />
+        <div style={{ marginTop: 12, color, fontSize: 24 }}>{data.subheadline}</div>
+      </div>
+      <div style={{ ...column, position: "absolute", left: 54, right: 54, top: tall ? 500 : 395, gap: 16 }}>
+        {data.parts.map((part, index) => {
+          const backgroundColor = index === 1 ? accent : "#ffffff";
+          return (
+            <div key={part} style={{ ...row, minHeight: tall ? 150 : 118, padding: "18px 25px", gap: 24, borderRadius: 18, backgroundColor, color: readableOn(backgroundColor) }}>
+              <span style={{ fontFamily: DISPLAY, fontSize: 50, fontWeight: 800 }}>0{index + 1}</span>
+              <span style={{ fontSize: 25, lineHeight: 1.14, fontWeight: 700 }}>{part}</span>
+            </div>
+          );
+        })}
+      </div>
+      <Photo data={data} width={220} height={220} style={{ position: "absolute", right: 55, bottom: 55, borderRadius: 110, border: `10px solid ${primary}` }} />
+      <div style={{ ...row, position: "absolute", left: 54, bottom: 55, backgroundColor: primary, color: readableOn(primary), padding: "16px 22px", borderRadius: 8, fontSize: 22, fontWeight: 800 }}>
+        {data.cta}
+      </div>
+    </Canvas>
+  );
 }
 
 /** Cada trio de categoria atravessa macrocomposições diferentes (não apenas cores). */

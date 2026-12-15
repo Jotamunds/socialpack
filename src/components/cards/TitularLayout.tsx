@@ -37,21 +37,12 @@ function wrap(text: string, size: number, box: number, em: number) {
   return lines;
 }
 
-function clipLines(text: string, size: number, box: number, maxLines: number) {
-  const lines = wrap(text, size, box, 0.52);
-  if (lines.length <= maxLines) return text.trim();
-  const kept = lines.slice(0, maxLines);
-  const last = kept[maxLines - 1].replace(/\s+\S*$/, "").trim();
-  kept[maxLines - 1] = `${last}…`;
-  return kept.join(" ");
-}
-
 function titleSize(text: string, max: number, min: number, room: number) {
   let size = max;
   while (size > min) {
-    const lines = Math.min(3, wrap(text, size, 952, 0.66).length);
-    const block = lines * Math.round(size * 0.95);
-    if (wrap(text, size, 952, 0.66).length <= 3 && block <= room) return size;
+    const lines = wrap(text, size, 952, 0.66).length;
+    const block = lines * Math.round(size * 1.02);
+    if (lines <= 3 && block <= room) return size;
     size -= 2;
   }
   return min;
@@ -66,7 +57,7 @@ function stageColor(primary: string, secondary: string) {
   return secondary;
 }
 
-/** Layout 34. O título ocupa a largura; a foto fica no canto inferior direito. */
+/** Layout 34. A foto ocupa toda a largura abaixo do título editorial. */
 export function TitularLayout({
   width,
   height,
@@ -80,15 +71,15 @@ export function TitularLayout({
   logoUrl,
   companyName,
 }: Props) {
-  const portrait = height > 1200;
   const background = stageColor(primary, secondary);
   const ink = readableOn(background);
   const titleColor = contrastRatio(primary, background) >= 3 ? primary : ink;
-  const photoBox = portrait ? { y: 806, h: 480 } : { y: 656, h: 360 };
+  const photoTop = Math.max(455, Math.round(height * 0.36));
+  const photoWidth = width - 128;
+  const photoHeight = height - photoTop - 154;
   const titleText = headline.toLocaleUpperCase("pt-BR");
-  const title = titleSize(titleText, portrait ? 116 : 104, portrait ? 72 : 64, photoBox.y - 210 - 24);
-  const subtitle = clipLines(subheadline, 26, 464, 4);
-  const ctaTop = height - 64 - 60;
+  const title = titleSize(titleText, 112, 46, photoTop - 285);
+  const ctaTop = height - 114;
   const ctaWidth = Math.min(464, Math.max(168, Math.ceil(cta.length * 14 + 56)));
   const fallback = mix(background, primary, 0.85);
 
@@ -99,17 +90,23 @@ export function TitularLayout({
         {logoUrl ? (
           <img src={logoUrl} alt="" width={72} height={72} crossOrigin="anonymous" style={{ width: 72, height: 72, objectFit: "contain" }} />
         ) : (
-          <span style={{ color: "#ffffff", fontFamily: DISPLAY, fontSize: 22, fontWeight: 700 }}>{initials(companyName)}</span>
+          <span style={{ color: readableOn(primary), fontFamily: DISPLAY, fontSize: 22, fontWeight: 700 }}>{initials(companyName)}</span>
         )}
       </div>
       <div style={{ position: "absolute", top: 104, right: 64, height: 72, display: "flex", alignItems: "center", color: ink, fontFamily: DISPLAY, fontSize: 22, fontWeight: 700 }}>{handle}</div>
-      <div style={{ position: "absolute", left: 64, top: 210, width: 952, color: titleColor, fontFamily: DISPLAY, fontSize: title, fontWeight: 800, lineHeight: `${Math.round(title * 0.95)}px`, letterSpacing: "-2px" }}>{titleText}</div>
-      <div style={{ position: "absolute", left: 576, top: photoBox.y, width: 440, height: photoBox.h, borderRadius: 32, overflow: "hidden", backgroundColor: fallback, display: "flex" }}>
+      <div style={{ position: "absolute", display: "flex", flexDirection: "column", left: 64, top: 204, width: photoWidth }}>
+        <div style={{ color: titleColor, fontFamily: DISPLAY, fontSize: title, fontWeight: 800, lineHeight: 1.02, letterSpacing: "-2px", wordBreak: "break-word" }}>
+          {titleText}
+        </div>
+        <div style={{ marginTop: 15, color: ink, fontSize: 26, fontWeight: 500, lineHeight: 1.3 }}>
+          {subheadline}
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 64, top: photoTop, width: photoWidth, height: photoHeight, borderRadius: 24, overflow: "hidden", backgroundColor: fallback, display: "flex" }}>
         {photo ? (
-          <img src={photo} alt="" width={440} height={photoBox.h} crossOrigin="anonymous" style={{ width: 440, height: photoBox.h, objectFit: "cover" }} />
+          <img src={photo} alt="" width={photoWidth} height={photoHeight} crossOrigin="anonymous" style={{ width: photoWidth, height: photoHeight, objectFit: "cover" }} />
         ) : null}
       </div>
-      <div style={{ position: "absolute", left: 64, top: portrait ? 830 : 680, width: 464, color: ink, fontSize: 26, fontWeight: 500, lineHeight: "34px" }}>{subtitle}</div>
       <div style={{ position: "absolute", left: 64, top: ctaTop, width: ctaWidth, height: 60, borderRadius: 999, backgroundColor: primary, color: readableOn(primary), display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontSize: 22, fontWeight: 700 }}>{cta}</div>
     </div>
   );
