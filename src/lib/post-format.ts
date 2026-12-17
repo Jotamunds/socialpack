@@ -16,6 +16,32 @@ export const POST_FORMAT_DIMENSIONS: Record<PostFormat, PostDimensions> = {
   story: { width: 1080, height: 1920, label: "Stories · 1080 × 1920" },
 };
 
+/** Superfícies independentes de geração; o formato quadrado é o padrão legado. */
+export const GENERATION_MODES = ["square", "vertical", "story"] as const;
+export type GenerationMode = (typeof GENERATION_MODES)[number];
+
+export const GENERATION_MODE_FORMATS: Record<GenerationMode, readonly PostFormat[]> = {
+  square: ["square"],
+  vertical: ["portrait-3-4", "portrait"],
+  story: ["story"],
+};
+
+export function normalizeGenerationMode(value: unknown): GenerationMode {
+  return value === "vertical" || value === "story" ? value : "square";
+}
+
+export function getGenerationFormat(mode: GenerationMode, value?: unknown): PostFormat {
+  return isPostFormat(value) && GENERATION_MODE_FORMATS[mode].includes(value)
+    ? value
+    : GENERATION_MODE_FORMATS[mode][0];
+}
+
+/** Metadados antigos não incluíam formato; mantém o padrão 1:1. */
+export function getSavedPostFormat(config: unknown): PostFormat {
+  const record = config && typeof config === "object" ? config as Record<string, unknown> : {};
+  return normalizePostFormat(record.format);
+}
+
 export function isPostFormat(value: unknown): value is PostFormat {
   return typeof value === "string" && POST_FORMATS.includes(value as PostFormat);
 }

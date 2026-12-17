@@ -25,6 +25,7 @@ function toDisplayPost(post: HistoryPostItem): DisplayPost {
     caption: post.caption,
     hashtags: post.hashtags,
     layout: post.layout,
+    format: post.format,
     imageSrc: post.signedUrl || post.image_url || null,
     companyName: post.company_name,
     createdAt: post.created_at,

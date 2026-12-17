@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon, CopyIcon, DownloadIcon } from "@/components/icons";
+import { getPostDimensions } from "@/lib/post-format";
 import type { DisplayPost } from "./types";
 
 interface PostListRowProps {
@@ -22,6 +23,7 @@ export function PostListRow({
   onDelete,
   showCompanyMeta = false,
 }: PostListRowProps) {
+  const dimensions = getPostDimensions(post.format);
   const formattedDate = post.createdAt
     ? new Date(post.createdAt).toLocaleDateString("pt-BR")
     : post.date || "";
@@ -31,15 +33,16 @@ export function PostListRow({
       <button
         type="button"
         onClick={onSelect}
-        className="relative shrink-0 size-[72px] sm:size-20 rounded-lg overflow-hidden bg-[#08090a] border border-[rgba(255,255,255,0.06)] cursor-pointer"
+        style={{ aspectRatio: `${dimensions.width} / ${dimensions.height}` }}
+        className="relative shrink-0 h-[72px] sm:h-20 rounded-lg overflow-hidden bg-[#08090a] border border-[rgba(255,255,255,0.06)] cursor-pointer"
         title="Ampliar Arte"
       >
         {post.imageSrc ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={post.imageSrc} alt={post.headline} className="w-full h-full object-cover" />
+          <img src={post.imageSrc} alt={post.headline} className="w-full h-full object-contain" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-[10px] text-[#8a8f98]">
-            —
+            {post.failed ? "Falha" : "–"}
           </div>
         )}
       </button>
@@ -57,6 +60,7 @@ export function PostListRow({
           <span className="font-medium text-[#7170ff] bg-[#5e6ad2]/10 px-1.5 py-0.5 rounded truncate max-w-[140px]">
             {post.theme}
           </span>
+          <span className="text-[#8a8f98]">{dimensions.width}×{dimensions.height}</span>
           {formattedDate && (
             <span className="font-mono text-[#62666d] hidden sm:inline">{formattedDate}</span>
           )}
@@ -82,8 +86,9 @@ export function PostListRow({
         <button
           type="button"
           onClick={onDownload}
-          className="size-11 sm:h-8 sm:w-auto sm:px-3 rounded-md bg-[#5e6ad2] hover:bg-[#7170ff] text-white text-[11px] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-          title="Baixar PNG"
+          disabled={post.failed}
+          className="disabled:opacity-40 disabled:cursor-not-allowed size-11 sm:h-8 sm:w-auto sm:px-3 rounded-md bg-[#5e6ad2] hover:bg-[#7170ff] text-white text-[11px] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+          title={post.failed ? "Arte indisponível" : "Baixar PNG"}
         >
           <DownloadIcon className="size-3" />
           <span className="hidden sm:inline">Baixar</span>

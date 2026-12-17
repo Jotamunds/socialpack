@@ -338,6 +338,7 @@ export const HistoryPostsFilterSchema = z.object({
   busca: HistorySearchSchema.optional(),
   periodo: HistoryPeriodSchema.optional(),
   nicho: HistoryNicheIdSchema.optional(),
+  formato: z.enum(POST_FORMATS).optional(),
 });
 
 export type HistoryPeriod = z.infer<typeof HistoryPeriodSchema>;

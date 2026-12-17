@@ -2,10 +2,12 @@
 
 import { SparklesIcon, SpinnerIcon } from "@/components/icons";
 import { PostCollection, type DisplayPost, type PostsViewMode } from "@/components/posts";
+import { getPostDimensions, type PostFormat } from "@/lib/post-format";
 import type { PreviewPostItem } from "./PostPreviewModal";
 
 interface WeeklyGridProps {
   posts: PreviewPostItem[];
+  format: PostFormat;
   isGenerating: boolean;
   viewMode: PostsViewMode;
   onSelectPost: (post: PreviewPostItem) => void;
@@ -25,24 +27,27 @@ function toDisplayPost(post: PreviewPostItem): DisplayPost {
     hashtags: post.hashtags,
     layout: post.layout,
     format: post.format,
+    failed: post.status === "failed",
     imageSrc: post.signedUrl || post.imageUrl || null,
   };
 }
 
 export function WeeklyGrid({
   posts,
+  format,
   isGenerating,
   viewMode,
   onSelectPost,
   onDownloadPost,
 }: WeeklyGridProps) {
+  const dimensions = getPostDimensions(format);
   if (isGenerating) {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-3 p-4 rounded-xl bg-[#5e6ad2]/10 border border-[#5e6ad2]/20 text-[#7170ff] text-xs">
           <SpinnerIcon className="size-4 animate-spin text-[#5e6ad2]" />
           <span>
-            <strong>Renderizando pacote semanal...</strong> O Satori e o Resvg estão processando os 7 posts em 1080×1080px e salvando no bucket privado.
+            <strong>Renderizando pacote semanal...</strong> O Satori e o Resvg estão processando os 7 posts em {dimensions.width} × {dimensions.height} px e salvando no bucket privado.
           </span>
         </div>
 
@@ -52,7 +57,7 @@ export function WeeklyGrid({
               key={i}
               className="rounded-xl border border-[rgba(255,255,255,0.06)] bg-[rgba(255,255,255,0.01)] overflow-hidden animate-pulse"
             >
-              <div className="w-full aspect-square bg-[rgba(255,255,255,0.03)] flex items-center justify-center">
+              <div style={{ aspectRatio: `${dimensions.width} / ${dimensions.height}` }} className="w-full bg-[rgba(255,255,255,0.03)] flex items-center justify-center">
                 <SpinnerIcon className="size-6 text-[#5e6ad2]/40 animate-spin" />
               </div>
               <div className="p-3 space-y-2">

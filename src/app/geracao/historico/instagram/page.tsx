@@ -26,6 +26,7 @@ export default async function HistoricoInstagramPage({
     nicho?: string | string[];
     periodo?: string | string[];
     busca?: string | string[];
+    formato?: string | string[];
   }>;
 }) {
   const access = await requirePageAccess("/geracao/historico/instagram");
