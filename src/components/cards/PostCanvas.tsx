@@ -9,7 +9,7 @@ import { verticalNicheTemplates } from "@/lib/vertical-niche-templates";
 import { VerticalNicheCard } from "./VerticalNicheCard";
 import { squareNicheTemplates } from "@/lib/square-niche-templates";
 import { SquareNicheCard } from "./SquareNicheCard";
-import { CampaignPostCard } from "./CampaignLayouts";
+import { CampaignPostCard, textBlocks } from "./CampaignLayouts";
 
 /**
  * Sete layouts 1080×1080 portados dos frames do Figma
@@ -121,34 +121,6 @@ function contentOf(post: GeneratedPost, profile: CardProfile, index: number) {
     photo: post.imageUrl || getFallbackPhoto(profile.nicheId, profile.categoryId, index),
     edition: editionOf(index),
   };
-}
-
-function capitalize(value: string) {
-  if (!value) return value;
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-/** Três itens a partir da subheadline, porque o post não tem lista própria. */
-function splitParts(text: string, count = 3) {
-  const source = text.replace(/\s+/g, " ").trim();
-  const tidy = (part: string) => capitalize(part.replace(/[.!?;:,]+$/g, "").trim());
-  const sentences = source
-    .split(/(?<=[.!?;])\s+/)
-    .map(tidy)
-    .filter(Boolean);
-  if (sentences.length >= count) return sentences.slice(0, count);
-  const clauses = source
-    .split(/\s*,\s*/)
-    .map(tidy)
-    .filter(Boolean);
-  if (clauses.length >= count) return clauses.slice(0, count);
-  const words = source.split(" ").filter(Boolean);
-  const size = Math.max(1, Math.ceil(words.length / count));
-  const parts: string[] = [];
-  for (let i = 0; i < count; i++) {
-    parts.push(tidy(words.slice(i * size, (i + 1) * size).join(" ")) || source);
-  }
-  return parts;
 }
 
 function splitHeadline(text: string): [string, string] {
@@ -960,7 +932,7 @@ function SplitTemplate({ post, profile, index }: TemplateProps) {
   const { primary, secondary, accent } = profile.colors;
   const { headline, subheadline, cta, handle, badge, photo } = contentOf(post, profile, index);
   const onPrimary = readableOn(primary);
-  const steps = splitParts(subheadline, 3);
+  const steps = textBlocks(subheadline);
   const kicker = badge.toUpperCase();
   const kickerFit = fitTracking(kicker, 420, 22, 4, 0.64);
   const rule = readableBrand(accent, primary, 2);
@@ -976,8 +948,8 @@ function SplitTemplate({ post, profile, index }: TemplateProps) {
   });
   const longest = steps.reduce((a, b) => (a.length > b.length ? a : b), "");
   const stepSize = fitBlock(longest, {
-    maxWidth: 340,
-    maxHeight: 68,
+    maxWidth: steps.length === 1 ? 440 : 340,
+    maxHeight: steps.length === 1 ? 260 : 68,
     maxSize: 26,
     minSize: 18,
     lineHeight: 1.15,
@@ -1129,7 +1101,7 @@ function SplitTemplate({ post, profile, index }: TemplateProps) {
 function GlassTemplate({ post, profile, index }: TemplateProps) {
   const { primary, secondary, accent } = profile.colors;
   const { headline, subheadline, cta, handle, badge, photo } = contentOf(post, profile, index);
-  const items = splitParts(subheadline, 3);
+  const items = textBlocks(subheadline);
   const kicker = badge.toUpperCase();
   const kickerFit = fitTracking(kicker, 620, 22, 4, 0.64);
   const mark = readableBrand(accent, TINTA, 3);
@@ -1143,8 +1115,8 @@ function GlassTemplate({ post, profile, index }: TemplateProps) {
   });
   const longest = items.reduce((a, b) => (a.length > b.length ? a : b), "");
   const itemSize = fitBlock(longest, {
-    maxWidth: 640,
-    maxHeight: 72,
+    maxWidth: items.length === 1 ? 712 : 640,
+    maxHeight: items.length === 1 ? 200 : 72,
     maxSize: 30,
     minSize: 18,
     lineHeight: 1.2,
@@ -1240,13 +1212,13 @@ function GlassTemplate({ post, profile, index }: TemplateProps) {
         </div>
         {items.map((item, itemIndex) => (
           <div key={`${item}-${itemIndex}`} style={{ ...row, alignItems: "center", marginTop: 28, width: 712 }}>
-            <Check color={mark} />
+            {items.length > 1 && <Check color={mark} />}
             <div
               style={{
                 ...col,
-                marginLeft: 16,
-                width: 640,
-                maxHeight: 74,
+                marginLeft: items.length === 1 ? 0 : 16,
+                width: items.length === 1 ? 712 : 640,
+                maxHeight: items.length === 1 ? 200 : 74,
                 overflow: "hidden",
                 fontFamily: SANS,
                 fontWeight: 500,

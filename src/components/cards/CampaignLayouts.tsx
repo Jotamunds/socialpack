@@ -28,23 +28,17 @@ const labels: Record<CampaignCategory, string> = {
 };
 
 function text(value: string | undefined, fallback: string) { return (value || "").replace(/\s+/g, " ").trim() || fallback; }
-function parts(value: string) {
-  const source = text(value, "Qualidade, cuidado e resultado para você.");
-  const clauses = source.split(/(?<=[.!?;])\s+/).map((part) => part.replace(/[.!?;:,]+$/g, "").trim()).filter(Boolean);
-  if (clauses.length >= 3) return clauses.slice(0, 3);
-  const commaClauses = source.split(/\s*,\s*/).map((part) => part.replace(/[.!?;:,]+$/g, "").trim()).filter(Boolean);
-  if (commaClauses.length >= 3) return commaClauses.slice(0, 3);
-  if (commaClauses.length === 2) return [...commaClauses, "Para você"];
-  if (clauses.length === 1) return ["Escolha com calma", "Conte com especialistas", "Aproveite cada detalhe"];
-  const words = source.split(" ").filter(Boolean);
-  const each = Math.max(1, Math.ceil(words.length / 3));
-  return [0, 1, 2].map((index) => words.slice(index * each, (index + 1) * each).join(" ") || source);
+/** Preserve complete text. Commas and arbitrary word counts are not list boundaries. */
+export function textBlocks(value: string): string[] {
+  const source = text(value, "Conheça nossos diferenciais.");
+  const sentences = source.split(/(?<=[.!?;])\s+/).map(part => part.trim()).filter(Boolean);
+  return sentences.length >= 2 && sentences.length <= 3 ? sentences : [source];
 }
 function dataFor(post: GeneratedPost, profile: Profile, index: number) {
   const { width, height } = getPostDimensions(normalizePostFormat(post.format));
   const headline = text(post.customHeadline || post.headline, profile.name);
   const subheadline = text(post.customSubheadline || post.subheadline, "Conheça nossos diferenciais.");
-  return { width, height, headline, subheadline, cta: text(post.customCta || post.cta, "Saiba mais"), badge: text(post.badgeText || post.theme, "Destaque").slice(0, 24), handle: text(post.customHandle, profile.instagram ? `@${profile.instagram.replace(/^@+/, "")}` : profile.name), parts: parts(subheadline), photo: post.imageUrl || getCuratedPhoto(profile.nicheId, profile.categoryId, index) };
+  return { width, height, headline, subheadline, cta: text(post.customCta || post.cta, "Saiba mais"), badge: text(post.badgeText || post.theme, "Destaque").slice(0, 24), handle: text(post.customHandle, profile.instagram ? `@${profile.instagram.replace(/^@+/, "")}` : profile.name), parts: textBlocks(subheadline), photo: post.imageUrl || getCuratedPhoto(profile.nicheId, profile.categoryId, index) };
 }
 function fit(headline: string, width: number, height: number, max: number, min: number) {
   const chars = Math.max(9, Math.floor(width / (max * 0.52)));
@@ -181,15 +175,15 @@ function Board({ data, profile, category }: { data: Data; profile: Profile; cate
       <Header data={data} profile={profile} category={category} surface={secondary} />
       <div style={{ ...column, position: "absolute", left: 54, top: 170, width: 860 }}>
         <Title data={data} color={color} width={840} height={tall ? 200 : 155} />
-        <div style={{ marginTop: 12, color, fontSize: 24 }}>{data.subheadline}</div>
+        {data.parts.length > 1 && <div style={{ marginTop: 12, color, fontSize: 24 }}>{data.subheadline}</div>}
       </div>
       <div style={{ ...column, position: "absolute", left: 54, right: 54, top: tall ? 500 : 395, gap: 16 }}>
         {data.parts.map((part, index) => {
           const backgroundColor = index === 1 ? accent : "#ffffff";
           return (
             <div key={part} style={{ ...row, minHeight: tall ? 150 : 118, padding: "18px 25px", gap: 24, borderRadius: 18, backgroundColor, color: readableOn(backgroundColor) }}>
-              <span style={{ fontFamily: DISPLAY, fontSize: 50, fontWeight: 800 }}>0{index + 1}</span>
-              <span style={{ fontSize: 25, lineHeight: 1.14, fontWeight: 700 }}>{part}</span>
+              {data.parts.length > 1 && <span style={{ fontFamily: DISPLAY, fontSize: 50, fontWeight: 800 }}>0{index + 1}</span>}
+              <span style={{ fontSize: data.parts.length === 1 ? 36 : 25, lineHeight: 1.18, fontWeight: 700 }}>{part}</span>
             </div>
           );
         })}
