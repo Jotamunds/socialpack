@@ -5,7 +5,7 @@ import { DiscLayout } from "./DiscLayout";
 import { FrameLabelLayout } from "./FrameLabelLayout";
 import { MosaicDuoLayout } from "./MosaicDuoLayout";
 import { TitularLayout } from "./TitularLayout";
-import { alpha, readableOn } from "@/lib/color";
+import { alpha, readableBrand, readableOn } from "@/lib/color";
 import { CAMPAIGN_LAYOUTS, campaignLayoutForId, layoutDesignKey, type CampaignCategory } from "@/lib/campaign-layouts";
 import { getCuratedPhoto } from "@/lib/curated-images";
 import { getPostDimensions, normalizePostFormat } from "@/lib/post-format";
@@ -104,7 +104,7 @@ function Ledger({ data, profile, category }: { data: Data; profile: Profile; cat
   const titleBudget = data.height > 1200 ? 330 : 260;
   const titleSize = fitReflow(data.headline, 510, titleBudget, 84, 34, titleLh, 0.62);
   const titleBlock = Math.ceil(lineCount(data.headline, titleSize, 510, 0.62) * titleSize * titleLh);
-  return <Canvas data={data} style={{ backgroundColor: PAPER }}><div style={{ position: "absolute", left: 0, top: 0, width: 120, height: data.height, backgroundColor: secondary }} /><Photo data={data} width={460} height={photoHeight} style={{ position: "absolute", right: 0, top: 130, borderRadius: "220px 0 0 0", borderLeft: `14px solid ${accent}` }} /><Header data={data} profile={profile} category={category} /><div style={{ ...column, position: "absolute", left: 54, top: 185, width: 525 }}><div style={{ ...column, height: titleBlock }}><Title data={data} color={primary} width={510} height={titleBudget} serif size={titleSize} lineHeight={titleLh} /></div><div style={{ marginTop: 26, color: INK, width: 450, fontSize: 25, lineHeight: 1.3 }}>{data.subheadline}</div></div><div style={{ ...row, position: "absolute", left: 54, bottom: 62, gap: 18 }}><Pill background={INK} color="#ffffff">{data.cta}</Pill><span style={{ color: primary, fontSize: 20, fontWeight: 800 }}>{data.handle}</span></div></Canvas>;
+  return <Canvas data={data} style={{ backgroundColor: PAPER }}><div style={{ position: "absolute", left: 0, top: 0, width: 24, height: data.height, backgroundColor: secondary }} /><Photo data={data} width={460} height={photoHeight} style={{ position: "absolute", right: 0, top: 130, borderRadius: "220px 0 0 0", borderLeft: `14px solid ${accent}` }} /><Header data={data} profile={profile} category={category} /><div style={{ ...column, position: "absolute", left: 54, top: 185, width: 525 }}><div style={{ ...column, height: titleBlock }}><Title data={data} color={readableBrand(primary, PAPER, 4.5)} width={510} height={titleBudget} serif size={titleSize} lineHeight={titleLh} /></div><div style={{ marginTop: 26, color: INK, width: 450, fontSize: 25, lineHeight: 1.3 }}>{data.subheadline}</div></div><div style={{ ...row, position: "absolute", left: 54, bottom: 62, gap: 18 }}><Pill background={INK} color="#ffffff">{data.cta}</Pill><span style={{ color: readableBrand(primary, PAPER, 4.5), fontSize: 20, fontWeight: 800 }}>{data.handle}</span></div></Canvas>;
 }
 function Poster({ data, profile, category }: { data: Data; profile: Profile; category: CampaignCategory }) {
   const { primary, accent } = profile.colors;
