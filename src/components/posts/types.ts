@@ -17,6 +17,7 @@ export interface DisplayPost {
   hashtags?: string[];
   layout?: number;
   format?: PostFormat;
+  failed?: boolean;
   /** URL de exibição (signedUrl preferencial). */
   imageSrc?: string | null;
   companyName?: string;

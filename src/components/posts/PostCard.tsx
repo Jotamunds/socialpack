@@ -45,7 +45,7 @@ export function PostCard({
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-xs text-[#8a8f98]">
-            Sem prévia
+            {post.failed ? "Falha na geração" : "Sem prévia"}
           </div>
         )}
         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -67,7 +67,7 @@ export function PostCard({
         {showCompanyMeta && (
           <div className="flex items-center justify-between text-[10px] text-[#8a8f98]">
             <span className="truncate">{post.day || "Instagram"}</span>
-            <span className="font-mono text-[#62666d]">{formattedDate}</span>
+            <span className="font-mono text-[#62666d]">{dimensions.width}×{dimensions.height} · {formattedDate}</span>
           </div>
         )}
         <h4 className="text-xs font-semibold text-[#f7f8f8] line-clamp-2 leading-snug">
@@ -86,8 +86,9 @@ export function PostCard({
           <button
             type="button"
             onClick={onDownload}
-            className="flex-1 min-h-11 sm:h-8 rounded-md bg-[#5e6ad2] hover:bg-[#7170ff] text-white text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-            title="Baixar PNG"
+            disabled={post.failed}
+            className="flex-1 min-h-11 sm:h-8 rounded-md disabled:opacity-40 disabled:cursor-not-allowed bg-[#5e6ad2] hover:bg-[#7170ff] text-white text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            title={post.failed ? "Arte indisponível" : "Baixar PNG"}
           >
             <DownloadIcon className="size-3" />
             <span>Baixar</span>
