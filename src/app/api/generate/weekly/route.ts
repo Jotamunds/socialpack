@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isAppOwner } from "@/lib/owner";
 import { requireValidSubscription } from "@/lib/supabase/subscription-guard";
+import { normalizePostFormat } from "@/lib/post-format";
+import { applyPostFormatFilter } from "@/lib/history-filters";
 import { generateWeek } from "@/lib/generator";
 import { renderPostToPngBuffer, sanitizePublicErrorMessage } from "@/lib/rendering/satori-renderer";
 import { assertOwnedStoragePath } from "@/lib/storage-path";
@@ -170,7 +172,7 @@ export async function POST(request: Request) {
     // (PostGenerationConfigSchema). Posts antigos backfillados só com hashtags
     // não têm a chave e ficam de fora da memória de templates.
     // PostgREST preserva o camelCase: ->>templateSlug vira ->>'templateSlug'.
-    const { data: recentPosts, error: historyError } = await adminSupabase
+    const recentQuery = adminSupabase
       .from("posts")
       .select("template_slug:generation_config->>templateSlug, layout, date, created_at")
       .eq("company_id", companyRecord.id)
@@ -178,6 +180,7 @@ export async function POST(request: Request) {
       .eq("status", "completed")
       .order("created_at", { ascending: false })
       .limit(RECENT_HISTORY_POSTS);
+    const { data: recentPosts, error: historyError } = await applyPostFormatFilter(recentQuery, normalizePostFormat(format));
 
     if (historyError) {
       console.error(
@@ -283,6 +286,8 @@ export async function POST(request: Request) {
           caption: planItem.caption,
           hashtags: planItem.hashtags,
           layout: planItem.layout,
+          format: planItem.format,
+          seed: planItem.generationSeed,
           status: "failed",
           errorMessage: sanitizedMsg,
         });
@@ -391,6 +396,8 @@ export async function POST(request: Request) {
           caption: planItem.caption,
           hashtags: planItem.hashtags,
           layout: planItem.layout,
+          format: planItem.format,
+          seed: planItem.generationSeed,
           status: "failed",
           errorMessage: sanitizedMsg,
         });
