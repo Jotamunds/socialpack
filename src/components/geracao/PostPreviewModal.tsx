@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CheckIcon, CopyIcon, DownloadIcon } from "@/components/icons";
-import type { PostFormat } from "@/lib/post-format";
+import { getPostDimensions, type PostFormat } from "@/lib/post-format";
 
 export interface PreviewPostItem {
   id: string;
@@ -32,6 +32,7 @@ export function PostPreviewModal({ post, onClose, onDownload }: PostPreviewModal
 
   if (!post) return null;
 
+  const dimensions = getPostDimensions(post.format);
   const fullCaption = `${post.caption}\n\n${(post.hashtags || []).join(" ")}`;
 
   async function handleCopyCaption() {
@@ -86,7 +87,7 @@ export function PostPreviewModal({ post, onClose, onDownload }: PostPreviewModal
               </span>
               {post.format && (
                 <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[rgba(255,255,255,0.05)] text-[#d0d6e0] border border-[rgba(255,255,255,0.08)]">
-                  {post.format === "square" ? "1080×1080" : post.format === "portrait" ? "1080×1350" : "1080×1920"}
+                  {`${dimensions.width}×${dimensions.height}`}
                 </span>
               )}
             </div>

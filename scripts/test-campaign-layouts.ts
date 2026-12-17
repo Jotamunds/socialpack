@@ -105,8 +105,29 @@ for (const [categoryId, nicheId, targetIds] of [
     }
   }
   assert.deepEqual([...seen].sort(), [...targetIds]);
-  for (const format of ["portrait", "story"] as const) {
+  for (const format of ["portrait", "portrait-3-4", "story"] as const) {
     const pack = generateWeek(profile, "2026-12-14", {}, { format, seed: "format-isolation" });
-    assert.ok(pack.posts.every(post => post.layout < 36));
+    assert.ok(pack.posts.every(post => post.layout < 36 || post.layout >= 43));
   }
 }
+
+for (const [categoryId, nicheId, format, targetIds] of [
+  ["varejo", "pet-shop", "portrait", [43, 44]],
+  ["automotivo", "oficina-mecanica", "portrait", [45, 46]],
+  ["varejo", "pet-shop", "portrait-3-4", [47, 48]],
+  ["automotivo", "oficina-mecanica", "portrait-3-4", [49, 50]],
+] as const) {
+  const seen = new Set<number>();
+  const profile = { ...company, categoryId, nicheId };
+  for (let i = 0; i < 16; i++) {
+    const pack = generateWeek(profile, "2026-12-14", {}, { seed: "niche-vertical-" + i, format });
+    assert.equal(new Set(pack.posts.map(post => layoutDesignKey(post.layout))).size, 7);
+    assert.ok(pack.posts.every(post => post.format === format));
+    assert.ok(pack.posts.every(post => post.layout >= 7 && (post.layout < 36 || targetIds.some(id => id === post.layout))));
+    for (const post of pack.posts.filter(post => post.layout >= 43)) seen.add(post.layout);
+  }
+  assert.deepEqual([...seen].sort(), [...targetIds]);
+}
+
+const story = generateWeek({ ...company, categoryId: "varejo", nicheId: "pet-shop" }, "2026-12-14", {}, { format: "story" });
+assert.ok(story.posts.every(post => post.layout < 36));

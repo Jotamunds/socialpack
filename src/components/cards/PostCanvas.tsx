@@ -5,6 +5,8 @@ import { getCuratedPhoto } from "@/lib/curated-images";
 import { getPostDimensions } from "@/lib/post-format";
 import type { CompanyProfile, GeneratedPost } from "@/lib/types";
 import { CAMPAIGN_LAYOUT_NAMES, layoutDesignKey } from "@/lib/campaign-layouts";
+import { verticalNicheTemplates } from "@/lib/vertical-niche-templates";
+import { VerticalNicheCard } from "./VerticalNicheCard";
 import { squareNicheTemplates } from "@/lib/square-niche-templates";
 import { SquareNicheCard } from "./SquareNicheCard";
 import { CampaignPostCard } from "./CampaignLayouts";
@@ -48,6 +50,7 @@ export const LAYOUT_NAMES = [
   "Brutalista Manchete",
   ...CAMPAIGN_LAYOUT_NAMES,
   ...squareNicheTemplates.map((entry) => entry.theme),
+  ...verticalNicheTemplates.map((entry) => entry.theme),
 ];
 
 type CardProfile = Pick<CompanyProfile, "name" | "instagram" | "colors" | "logoUrl"> & {
@@ -1508,6 +1511,9 @@ export function PostCard({
   layout,
   ...props
 }: TemplateProps & { layout: number }) {
+  if (verticalNicheTemplates.some((entry) => entry.id === layout)) {
+    return <VerticalNicheCard layout={layout} {...props} />;
+  }
   if (squareNicheTemplates.some((entry) => entry.id === layout)) {
     return <SquareNicheCard layout={layout} {...props} />;
   }

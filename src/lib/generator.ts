@@ -1,3 +1,4 @@
+import { verticalNicheTemplates } from "./vertical-niche-templates";
 import { squareNicheTemplates } from "./square-niche-templates";
 import fs from "node:fs";
 import path from "node:path";
@@ -404,7 +405,9 @@ export function pickCampaignLayouts(
   format: PostFormat = "square"
 ): { layouts: number[]; categories: (CampaignCategory | undefined)[] } {
   const random = seededRandom(`${seed}|${company.categoryId}|${company.nicheId}|${company.colors.primary}`);
-  const pool = layoutPool();
+  const pool = layoutPool().filter((entry) =>
+    format !== "portrait" && format !== "portrait-3-4" || entry.id >= FIRST_CAMPAIGN_LAYOUT
+  );
   const recent = new Set(history.recentLayoutIds ?? []);
   const previous = history.previousLayouts ?? [];
   const used = new Set<number>();
@@ -498,11 +501,12 @@ export function generateWeek(
 
   const seed = options.seed?.trim() || defaultSeed(company, startDate);
   const format = normalizePostFormat(options.format);
-  const squareTemplates = format === "square"
-    ? squareNicheTemplates.filter((template) => template.nicheId === company.nicheId)
-    : [];
+  const formatTemplates = (format === "square"
+    ? squareNicheTemplates
+    : verticalNicheTemplates.filter((template) => template.format === format)
+  ).filter((template) => template.nicheId === company.nicheId);
   const { selected, source } = selectWeeklyTemplates(
-    [...nichePosts, ...squareTemplates],
+    [...nichePosts, ...formatTemplates],
     genericPosts,
     company.toneId,
     slugBase,
@@ -576,7 +580,7 @@ export function generateWeek(
     const badgeText = clampText(template.theme, 2, 24, daySchedule.shortDay);
     const themeKey = template.theme.trim();
     const templateSlug = template.slug;
-    const square = squareTemplates.find((entry) => entry.theme === themeKey && entry.id !== history.previousLayouts?.[i]);
+    const specific = formatTemplates.find((entry) => entry.theme === themeKey && entry.id !== history.previousLayouts?.[i]);
 
     selectedPosts.push({
       id: `post-${i}-${daySchedule.isoDate}`,
@@ -591,8 +595,8 @@ export function generateWeek(
       cta,
       caption,
       hashtags,
-      layout: square?.id ?? layoutPlan.layouts[i],
-      layoutCategory: square?.category ?? layoutPlan.categories[i],
+      layout: specific?.id ?? layoutPlan.layouts[i],
+      layoutCategory: specific?.category ?? layoutPlan.categories[i],
       format,
       generationSeed: seed,
       imageUrl: packPhotos[i] || packPhotos[0],
