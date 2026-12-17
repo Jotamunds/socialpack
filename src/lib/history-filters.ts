@@ -1,3 +1,4 @@
+import { isPostFormat, type PostFormat } from "@/lib/post-format";
 import { categories, findNiche } from "@/lib/catalog";
 import {
   HistoryCompanyIdSchema,
@@ -19,12 +20,13 @@ export type { HistoryPeriod, HistoryPostsFilter };
  * - `empresa` — UUID da empresa. Ausente = todas as empresas do usuário.
  * - `nicho` — id de `companies.niche_id`, restrito ao catálogo. Ausente = todos.
  * - `periodo` — `7d` ou `30d`, aplicado em `posts.created_at` (UTC). Ausente = todo o histórico.
+ * - `formato` - formato registrado no JSON de geração (ausente = todos).
  * - `busca` — texto (máx. 80) em `headline`, `theme` e `caption`. Ausente = sem busca.
  *
  * Status não é parâmetro. O acervo lista somente `status = completed`.
  * Permissão não vem destes params: a consulta continua presa ao `user.id` da sessão.
  */
-export const HISTORY_FILTER_QUERY_KEYS = ["empresa", "nicho", "periodo", "busca"] as const;
+export const HISTORY_FILTER_QUERY_KEYS = ["empresa", "nicho", "periodo", "busca", "formato"] as const;
 
 /** Select com inner join exigido pelo filtro `nicho`. */
 export const HISTORY_POSTS_SELECT = "*, companies!inner(name, niche_id)";
@@ -97,6 +99,8 @@ export function parseHistoryFilters(input: unknown): HistoryPostsFilter {
   if (busca) candidate.busca = busca;
   if (periodo) candidate.periodo = periodo;
   if (nicho) candidate.nicho = nicho;
+  const formato = readParam(source, "formato");
+  if (isPostFormat(formato)) candidate.formato = formato;
 
   const parsed = HistoryPostsFilterSchema.safeParse(candidate);
   return parsed.success ? parsed.data : {};
@@ -108,11 +112,12 @@ export function serializeHistoryFilters(filters: HistoryPostsFilter): URLSearchP
   if (filters.nicho) params.set("nicho", filters.nicho);
   if (filters.periodo) params.set("periodo", filters.periodo);
   if (filters.busca) params.set("busca", filters.busca);
+  if (filters.formato) params.set("formato", filters.formato);
   return params;
 }
 
 export function hasActiveHistoryFilters(filters: HistoryPostsFilter): boolean {
-  return Boolean(filters.empresa || filters.busca || filters.periodo || filters.nicho);
+  return Boolean(filters.empresa || filters.busca || filters.periodo || filters.nicho || filters.formato);
 }
 
 export function historyPeriodStartIso(periodo: HistoryPeriod, now: Date = new Date()): string {
@@ -157,11 +162,21 @@ export function applyHistoryPostFilters<Q>(
   if (filters.periodo) {
     builder = builder.gte("created_at", historyPeriodStartIso(filters.periodo, now));
   }
+  if (filters.formato) builder = applyPostFormatFilter(builder, filters.formato);
   if (filters.busca) {
     builder = builder.or(buildHistorySearchOr(filters.busca));
   }
 
   return builder as unknown as Q;
+}
+
+/** Mesmo critério para acervo, ZIP e memória da geração. */
+export function applyPostFormatFilter<Q>(query: Q, format: PostFormat): Q {
+  const builder = query as unknown as FilterBuilder;
+  const result = format === "square"
+    ? builder.or("generation_config->>format.eq.square,generation_config->>format.is.null")
+    : builder.eq("generation_config->>format", format);
+  return result as unknown as Q;
 }
 
 function historyNicheLabel(nicheId: string, categoryId?: string): string {
