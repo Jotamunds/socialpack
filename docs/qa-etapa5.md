@@ -41,3 +41,20 @@ Build de produção local: Turbopack não resolveu a dependência Next.js instal
 - Filtros de histórico, ZIP por formato e compatibilidade de metadados legados foram testados por unidade em test:campaign-layouts. O download individual, ZIP com legendas, preview/login e isolamento entre duas contas via Supabase/Vercel não foram exercitados ponta a ponta.
 - A pertinência temática das fotos reais, a disponibilidade de todos os links externos, a legibilidade em aparelhos físicos e limites extremos de texto não foram comprovados pela matriz de fixtures.
 - Não há migração de banco, alteração de cotas, criação de registros de QA em produção nem ampliação do catálogo. A curadoria adicional e a interface de edição ficam fora deste ciclo.
+
+## Validação integrada — após merge do PR #52
+
+Preview e produção Vercel com status READY. Commit de produção 53356a28ea84937605044da502d3543f4cc48b79. Após autorização do proprietário, foram criadas as empresas de teste Pet Jardim QA e Oficina Horizonte QA, com paletas clara/escura e o logotipo público do próprio SocialPack como fixture. Os campos de Instagram acabaram com valores de teste derivados da paleta (@F5D5C1 e @172435); não representam contatos reais.
+
+Foram gerados exatamente oito pacotes reais, com fotos remotas, para a semana iniciada em 21/12/2026: 56/56 imagens carregadas no navegador, todas com largura natural 1080 e alturas 1080, 1350, 1440 ou 1920 conforme a tabela. A revisão visual confirmou sete artes distintas em cada pacote. Os Stories não apresentaram recorte para 1:1.
+
+- Histórico: 28 artes por perfil; filtrado por formato e empresa, sete artes corretas. Prévia ampliada do Story abriu com legenda.
+- PNG individual do primeiro post quadrado: 1080 × 1080.
+- ZIP da geração quadrada: ZIP íntegro, sete PNGs 1080 × 1080 e legendas-da-semana.txt com sete entradas.
+- ZIP filtrado de Stories no histórico: ZIP íntegro, sete PNGs 1080 × 1920 (o ZIP de histórico exporta imagens, não legendas).
+- Logs Vercel da implantação de produção: nenhuma ocorrência error/fatal nos 15 minutos consultados.
+- Limitações: não houve teste com uma segunda conta independente; os dados de QA continuam no histórico. Fotos coerentes com o nicho em geral, mas algumas não ilustram exatamente o serviço/texto; os mesmos bancos de fotos reaparecem entre pacotes. O formato 4:5 da oficina trouxe duas chamadas muito semelhantes sobre viagem. Algumas chamadas genéricas prometem mais detalhes do que o texto realmente informa. Essas questões são de curadoria e não foram expandidas neste ciclo.
+
+### Ajuste final de QA observado na produção
+
+As composições com listas convertiam indevidamente vírgulas e blocos de palavras em itens numerados. O ajuste preserva frases completas, sem inventar itens de preenchimento; quando há uma única frase, exibe um parágrafo em vez de uma lista falsa. O mosaico agora distribui seus blocos verticais segundo a altura real, evitando o rodapé preto excessivo em Stories. O script de QA valida duas frases problemáticas reais e três frases independentes, além da matriz de 56 imagens locais. PNGs já gerados não são retroativamente alterados.
