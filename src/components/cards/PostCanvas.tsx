@@ -2,7 +2,7 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { alpha, contrastRatio, mix, readableBrand, readableOn } from "@/lib/color";
 import { getCuratedPhoto } from "@/lib/curated-images";
-import { getPostDimensions } from "@/lib/post-format";
+import { getPostDimensions, normalizePostFormat } from "@/lib/post-format";
 import type { CompanyProfile, GeneratedPost } from "@/lib/types";
 import { CAMPAIGN_LAYOUT_NAMES, layoutDesignKey } from "@/lib/campaign-layouts";
 import { verticalNicheTemplates } from "@/lib/vertical-niche-templates";
@@ -1519,6 +1519,11 @@ export function PostCard({
   }
   const design = layoutDesignKey(layout);
   if (design.startsWith("legacy:")) {
+    // Históricos de Stories anteriores podem conter um layout legado fixo 1:1.
+    // A prévia ou regeneração usa uma composição nativa sem alterar o PNG já salvo.
+    if (normalizePostFormat(props.post.format) !== "square") {
+      return <CampaignPostCard layout={7 + layout} {...props} />;
+    }
     const Template = TEMPLATES[layout];
     return <Template {...props} />;
   }

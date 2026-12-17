@@ -406,7 +406,7 @@ export function pickCampaignLayouts(
 ): { layouts: number[]; categories: (CampaignCategory | undefined)[] } {
   const random = seededRandom(`${seed}|${company.categoryId}|${company.nicheId}|${company.colors.primary}`);
   const pool = layoutPool().filter((entry) =>
-    format !== "portrait" && format !== "portrait-3-4" || entry.id >= FIRST_CAMPAIGN_LAYOUT
+    format === "square" || entry.id >= FIRST_CAMPAIGN_LAYOUT
   );
   const recent = new Set(history.recentLayoutIds ?? []);
   const previous = history.previousLayouts ?? [];
