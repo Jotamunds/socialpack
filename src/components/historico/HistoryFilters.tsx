@@ -1,6 +1,7 @@
 "use client";
 
 import type { CompanyItem } from "@/components/geracao/CompanySelector";
+import { POST_FORMAT_DIMENSIONS, type PostFormat } from "@/lib/post-format";
 import type { HistoryNicheOption, HistoryPeriod } from "@/lib/history-filters";
 
 interface HistoryFiltersProps {
@@ -9,11 +10,13 @@ interface HistoryFiltersProps {
   empresa: string;
   nicho: string;
   periodo: "" | HistoryPeriod;
+  formato: "" | PostFormat;
   busca: string;
   canClear: boolean;
   onEmpresaChange: (value: string) => void;
   onNichoChange: (value: string) => void;
   onPeriodoChange: (value: string) => void;
+  onFormatoChange: (value: string) => void;
   onBuscaChange: (value: string) => void;
   onBuscaCommit: () => void;
   onClear: () => void;
@@ -25,11 +28,13 @@ export function HistoryFilters({
   empresa,
   nicho,
   periodo,
+  formato,
   busca,
   canClear,
   onEmpresaChange,
   onNichoChange,
   onPeriodoChange,
+  onFormatoChange,
   onBuscaChange,
   onBuscaCommit,
   onClear,
@@ -155,7 +160,16 @@ export function HistoryFilters({
           </div>
         </div>
 
-        <div className="sm:col-span-8 flex items-end sm:justify-end">
+        <div className="sm:col-span-4 space-y-1.5">
+          <label htmlFor="format-filter" className="text-[11px] font-medium text-[#8a8f98] block">Formato</label>
+          <select id="format-filter" name="formato" value={formato} onChange={(event) => onFormatoChange(event.target.value)}
+            className="w-full min-w-0 h-11 sm:h-9 rounded-md bg-[#0f1011] border border-white/10 focus:border-[#5e6ad2] text-[#f7f8f8] text-xs px-3">
+            <option value="">Todos os formatos</option>
+            {Object.entries(POST_FORMAT_DIMENSIONS).map(([value, dimensions]) => <option key={value} value={value}>{dimensions.label}</option>)}
+          </select>
+        </div>
+
+        <div className="sm:col-span-4 flex items-end sm:justify-end">
           <button
             type="button"
             onClick={onClear}

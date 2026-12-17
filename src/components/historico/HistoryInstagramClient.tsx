@@ -18,6 +18,7 @@ import {
   type HistoryPeriod,
   type HistoryPostsFilter,
 } from "@/lib/history-filters";
+import { isPostFormat, type PostFormat } from "@/lib/post-format";
 import { historyZipFilenameFromDisposition, historyZipHref } from "@/lib/history-zip";
 
 interface HistoryInstagramClientProps {
@@ -31,6 +32,7 @@ type FilterDraft = {
   empresa: string;
   nicho: string;
   periodo: "" | HistoryPeriod;
+  formato: "" | PostFormat;
   busca: string;
 };
 
@@ -40,6 +42,7 @@ function toHistoryFilters(draft: FilterDraft): HistoryPostsFilter {
   if (draft.empresa) next.empresa = draft.empresa;
   if (draft.nicho) next.nicho = draft.nicho;
   if (draft.periodo) next.periodo = draft.periodo;
+  if (draft.formato) next.formato = draft.formato;
   if (busca) next.busca = busca;
   return next;
 }
@@ -49,6 +52,7 @@ function draftMatchesFilters(draft: FilterDraft, filters: HistoryPostsFilter): b
     draft.empresa === (filters.empresa ?? "") &&
     draft.nicho === (filters.nicho ?? "") &&
     draft.periodo === (filters.periodo ?? "") &&
+    draft.formato === (filters.formato ?? "") &&
     draft.busca === (filters.busca ?? "")
   );
 }
@@ -92,6 +96,7 @@ export function HistoryInstagramClient({
   const empresa = draft?.empresa ?? filters.empresa ?? "";
   const nicho = draft?.nicho ?? filters.nicho ?? "";
   const periodo = draft?.periodo ?? filters.periodo ?? "";
+  const formato = draft?.formato ?? filters.formato ?? "";
   const busca = draft?.busca ?? filters.busca ?? "";
 
   const navigate = useCallback(
@@ -129,20 +134,24 @@ export function HistoryInstagramClient({
   }
 
   function handleEmpresaChange(value: string) {
-    publish({ empresa: value, nicho, periodo, busca }, "push");
+    publish({ empresa: value, nicho, periodo, formato, busca }, "push");
   }
 
   function handleNichoChange(value: string) {
-    publish({ empresa, nicho: value, periodo, busca }, "push");
+    publish({ empresa, nicho: value, periodo, formato, busca }, "push");
   }
 
   function handlePeriodoChange(value: string) {
     const nextPeriodo: "" | HistoryPeriod = value === "7d" || value === "30d" ? value : "";
-    publish({ empresa, nicho, periodo: nextPeriodo, busca }, "push");
+    publish({ empresa, nicho, periodo: nextPeriodo, formato, busca }, "push");
+  }
+
+  function handleFormatoChange(value: string) {
+    publish({ empresa, nicho, periodo, formato: isPostFormat(value) ? value : "", busca }, "push");
   }
 
   function handleBuscaChange(value: string) {
-    const nextDraft: FilterDraft = { empresa, nicho, periodo, busca: value };
+    const nextDraft: FilterDraft = { empresa, nicho, periodo, formato, busca: value };
     setDraft(nextDraft);
     cancelBuscaTimer();
     timeoutRef.current = setTimeout(() => {
@@ -152,11 +161,11 @@ export function HistoryInstagramClient({
   }
 
   function handleBuscaCommit() {
-    publish({ empresa, nicho, periodo, busca: busca.trim() }, "push");
+    publish({ empresa, nicho, periodo, formato, busca: busca.trim() }, "push");
   }
 
   function handleClearFilters() {
-    publish({ empresa: "", nicho: "", periodo: "", busca: "" }, "push");
+    publish({ empresa: "", nicho: "", periodo: "", formato: "", busca: "" }, "push");
   }
 
   const zipHref = historyZipHref(filters);
@@ -253,11 +262,13 @@ export function HistoryInstagramClient({
         empresa={empresa}
         nicho={nicho}
         periodo={periodo}
+        formato={formato}
         busca={busca}
         canClear={canClear}
         onEmpresaChange={handleEmpresaChange}
         onNichoChange={handleNichoChange}
         onPeriodoChange={handlePeriodoChange}
+        onFormatoChange={handleFormatoChange}
         onBuscaChange={handleBuscaChange}
         onBuscaCommit={handleBuscaCommit}
         onClear={handleClearFilters}
@@ -307,6 +318,8 @@ export function HistoryInstagramClient({
             cta: post.cta,
             caption: post.caption,
             hashtags: post.hashtags,
+            format: post.format,
+            seed: post.seed,
             signedUrl: post.signedUrl,
             imageUrl: post.image_url,
           })
