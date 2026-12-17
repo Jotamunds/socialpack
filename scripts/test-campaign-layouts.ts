@@ -131,3 +131,47 @@ for (const [categoryId, nicheId, format, targetIds] of [
 
 const story = generateWeek({ ...company, categoryId: "varejo", nicheId: "pet-shop" }, "2026-12-14", {}, { format: "story" });
 assert.ok(story.posts.every(post => post.layout < 36));
+
+/** Etapa 4: modos e filtros independentes, incluindo os registros legados. */
+import {
+  GENERATION_MODE_FORMATS, getGenerationFormat, getPostDimensions,
+  getSavedPostFormat, normalizeGenerationMode, POST_FORMATS,
+} from "../src/lib/post-format";
+import { applyPostFormatFilter, applyHistoryPostFilters, parseHistoryFilters, serializeHistoryFilters } from "../src/lib/history-filters";
+import { historyZipHref } from "../src/lib/history-zip";
+
+assert.equal(normalizeGenerationMode(undefined), "square");
+assert.equal(normalizeGenerationMode("invalid"), "square");
+assert.equal(normalizeGenerationMode("vertical"), "vertical");
+assert.deepEqual(GENERATION_MODE_FORMATS.square, ["square"]);
+assert.deepEqual(GENERATION_MODE_FORMATS.vertical, ["portrait-3-4", "portrait"]);
+assert.deepEqual(GENERATION_MODE_FORMATS.story, ["story"]);
+assert.equal(getGenerationFormat("vertical"), "portrait-3-4");
+assert.equal(getGenerationFormat("vertical", "portrait"), "portrait");
+assert.equal(getGenerationFormat("vertical", "square"), "portrait-3-4");
+assert.equal(getGenerationFormat("square", "portrait"), "square");
+assert.equal(getGenerationFormat("story", "portrait-3-4"), "story");
+assert.deepEqual(POST_FORMATS.map(f => getPostDimensions(f).height), [1080, 1350, 1440, 1920]);
+assert.equal(getSavedPostFormat(null), "square");
+assert.equal(getSavedPostFormat({ hashtags: [] }), "square");
+assert.equal(getSavedPostFormat({ format: "invalid" }), "square");
+assert.equal(getSavedPostFormat({ format: "portrait-3-4" }), "portrait-3-4");
+for (const formato of POST_FORMATS) {
+  const parsed = parseHistoryFilters(new URLSearchParams({ formato, periodo: "7d" }));
+  assert.equal(parsed.formato, formato);
+  assert.deepEqual(parseHistoryFilters(serializeHistoryFilters(parsed)), parsed);
+  assert.ok(historyZipHref(parsed).includes("formato=" + formato));
+}
+assert.deepEqual(parseHistoryFilters({ formato: "square,invalid", periodo: "7d" }), { periodo: "7d" });
+const calls: string[][] = [];
+const query = {
+  eq(column: string, value: string) { calls.push(["eq", column, value]); return this; },
+  or(filter: string) { calls.push(["or", filter]); return this; },
+  gte(column: string, value: string) { calls.push(["gte", column, value]); return this; },
+};
+assert.equal(applyPostFormatFilter(query, "square"), query);
+assert.deepEqual(calls.pop(), ["or", "generation_config->>format.eq.square,generation_config->>format.is.null"]);
+applyHistoryPostFilters(query, { formato: "portrait-3-4", busca: "ração" });
+assert.deepEqual(calls[0], ["eq", "generation_config->>format", "portrait-3-4"]);
+assert.equal(calls[1]?.[0], "or");
+console.log("Etapa 4 — separação de formatos e filtros de histórico/ZIP: OK");
