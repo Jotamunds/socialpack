@@ -117,44 +117,43 @@ export async function resolveImageAsDataUrl(
     return imageUrl;
   }
 
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
+  return (await fetchImageDataUrl(imageUrl)) ?? createSvgFallbackPattern(primaryColor, secondaryColor);
+}
 
+/** Keep the deadline active until the entire body has been read. */
+async function fetchImageDataUrl(imageUrl: string): Promise<string | undefined> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 3500);
+  try {
     const response = await fetch(imageUrl, {
       signal: controller.signal,
       headers: { Accept: "image/*" },
     });
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      return createSvgFallbackPattern(primaryColor, secondaryColor);
-    }
-
-    const arrayBuffer = await response.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const contentType = response.headers.get("content-type") || "image/jpeg";
-    return `data:${contentType};base64,${buffer.toString("base64")}`;
+    if (!response.ok) return undefined;
+    const type = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+    // Login pages, expired links and CDN error pages can return HTTP 200.
+    if (type && !type.startsWith("image/")) return undefined;
+    const buffer = Buffer.from(await response.arrayBuffer());
+    const png = buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const jpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    const gif = ["GIF87a", "GIF89a"].includes(buffer.toString("ascii", 0, 6));
+    const svg = type === "image/svg+xml" && /<svg[\s>]/i.test(buffer.toString("utf8", 0, 1024));
+    const webp = buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP";
+    const mime = png ? "image/png" : jpeg ? "image/jpeg" : gif ? "image/gif" : svg ? "image/svg+xml" : webp ? "image/webp" : undefined;
+    if (!mime) return undefined;
+    return `data:${mime};base64,${buffer.toString("base64")}`;
   } catch {
-    return createSvgFallbackPattern(primaryColor, secondaryColor);
+    return undefined;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
-/** Resolve um logo somente quando ele existe; ao falhar, o layout usa monograma. */
+/** Resolve a logo only when available; on failure, use the monogram. */
 async function resolveOptionalImageAsDataUrl(imageUrl?: string): Promise<string | undefined> {
   if (!imageUrl) return undefined;
   if (imageUrl.startsWith("data:")) return imageUrl;
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
-    const response = await fetch(imageUrl, { signal: controller.signal, headers: { Accept: "image/*" } });
-    clearTimeout(timeoutId);
-    if (!response.ok) return undefined;
-    const contentType = response.headers.get("content-type") || "image/png";
-    return `data:${contentType};base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`;
-  } catch {
-    return undefined;
-  }
+  return fetchImageDataUrl(imageUrl);
 }
 
 function createSvgFallbackPattern(c1: string, c2: string): string {
