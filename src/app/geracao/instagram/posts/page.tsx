@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePageAccess } from "@/lib/supabase/require-page-access";
 import { Logo } from "@/components/Logo";
+import { normalizeGenerationMode } from "@/lib/post-format";
 import { GeracaoClient } from "@/components/geracao/GeracaoClient";
 import { SubscriptionInactiveState } from "@/components/SubscriptionInactiveState";
 import { LogOutIcon, SparklesIcon } from "@/components/icons";
@@ -13,14 +14,16 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Geração Semanal Instagram | SocialPack",
-  description: "Gere seu calendário editorial semanal com artes 1080x1080px e legendas prontas em 1 clique.",
+  description: "Gere pacotes semanais separados para feed quadrado, feed vertical e Stories.",
 };
 
 export default async function GeracaoInstagramPostsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ empresa?: string }>;
+  searchParams: Promise<{ empresa?: string; modo?: string }>;
 }) {
+  const resolvedParams = await searchParams;
+  const mode = normalizeGenerationMode(resolvedParams.modo);
   const access = await requirePageAccess("/geracao/instagram/posts");
   const supabase = await createClient();
   const {
@@ -39,7 +42,6 @@ export default async function GeracaoInstagramPostsPage({
         .order("created_at", { ascending: false })
     : { data: [] };
 
-  const resolvedParams = await searchParams;
   const targetCompanyId = resolvedParams?.empresa;
 
   const companies = (rawCompanies || []).map((c) => ({
@@ -128,7 +130,7 @@ export default async function GeracaoInstagramPostsPage({
         {!access.ok ? (
           <SubscriptionInactiveState message={access.error} />
         ) : (
-          <GeracaoClient companies={companies} />
+          <GeracaoClient key={mode} companies={companies} mode={mode} />
         )}
       </main>
 
