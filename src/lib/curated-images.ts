@@ -44,6 +44,15 @@ export const NICHE_SEARCH_QUERIES: Record<string, string[]> = {
 };
 
 export const NICHE_PHOTO_POOLS: Record<string, string[]> = {
+  "pet-shop": [
+    "https://images.unsplash.com/photo-1552053831-71594a27632d?w=1080&q=80",
+    "https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=1080&q=80",
+    "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1080&q=80",
+    "https://images.unsplash.com/photo-1558788353-f76d92427f16?w=1080&q=80",
+    "https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=1080&q=80",
+    "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=1080&q=80",
+    "https://images.unsplash.com/photo-1517849845537-4d257902454a?w=1080&q=80",
+  ],
   // Cafeteria: 100% café especial, xícaras, grãos, extração de espresso e barista
   cafeteria: [
     "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1080&q=80", // xícara café aconchegante
