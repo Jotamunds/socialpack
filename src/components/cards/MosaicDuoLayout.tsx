@@ -70,8 +70,9 @@ export function MosaicDuoLayout({
   companyName,
 }: Props) {
   const portrait = height > 1200;
-  const tall = portrait ? 816 : 636;
-  const band = portrait ? { y: 864, h: 462 } : { y: 684, h: 372 };
+  const tall = portrait ? Math.round(height * 0.60) - 24 : 636;
+  const bandY = tall + 48;
+  const band = { y: bandY, h: height - bandY - 24 };
   const titleMax = portrait ? 60 : 56;
   const titleLinesCap = portrait ? 3 : 2;
   const titleBox = portrait ? 952 : 660;

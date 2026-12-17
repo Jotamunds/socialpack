@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { inflateSync } from "node:zlib";
 import { Resvg } from "@resvg/resvg-js";
+import { textBlocks } from "../src/components/cards/CampaignLayouts";
 import { generateWeek } from "../src/lib/generator";
 import { layoutDesignKey } from "../src/lib/campaign-layouts";
 import { photoIdentity } from "../src/lib/curated-images";
@@ -114,6 +115,9 @@ async function testRemoteFallback() {
 }
 
 async function main() {
+  assert.deepEqual(textBlocks("Se você se identificou com pelo menos um, está na hora de conversar."), ["Se você se identificou com pelo menos um, está na hora de conversar."]);
+  assert.deepEqual(textBlocks("Pneus, luzes e limpadores são itens que vale conferir antes de sair."), ["Pneus, luzes e limpadores são itens que vale conferir antes de sair."]);
+  assert.deepEqual(textBlocks("Confira os pneus. Verifique as luzes. Consulte o manual."), ["Confira os pneus.", "Verifique as luzes.", "Consulte o manual."]);
   await testRemoteFallback();
   await mkdir(output, { recursive: true });
   const manifest = [];
