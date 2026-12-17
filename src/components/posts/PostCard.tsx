@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon, CopyIcon, DownloadIcon } from "@/components/icons";
+import { getPostDimensions } from "@/lib/post-format";
 import type { DisplayPost } from "./types";
 
 interface PostCardProps {
@@ -22,6 +23,7 @@ export function PostCard({
   onDelete,
   showCompanyMeta = false,
 }: PostCardProps) {
+  const dimensions = getPostDimensions(post.format);
   const formattedDate = post.createdAt
     ? new Date(post.createdAt).toLocaleDateString("pt-BR")
     : post.date || "";
@@ -32,7 +34,7 @@ export function PostCard({
         type="button"
         onClick={onSelect}
         className="relative w-full overflow-hidden bg-[#08090a] cursor-pointer block"
-        style={{ aspectRatio: post.format === "story" ? "9 / 16" : post.format === "portrait" ? "4 / 5" : "1 / 1" }}
+        style={{ aspectRatio: `${dimensions.width} / ${dimensions.height}` }}
       >
         {post.imageSrc ? (
           // eslint-disable-next-line @next/next/no-img-element
