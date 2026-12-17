@@ -1,3 +1,5 @@
+import { squareNicheTemplates } from "./square-niche-templates";
+
 /** Catálogo puro (sem React) compartilhado pelo seletor e pelo renderer. */
 export const FIRST_CAMPAIGN_LAYOUT = 7;
 export const LAST_CAMPAIGN_LAYOUT = 30;
@@ -54,7 +56,7 @@ export const CAMPAIGN_LAYOUTS: CampaignLayoutDefinition[] = [
 export const CAMPAIGN_LAYOUT_NAMES = CAMPAIGN_LAYOUTS.map((layout) => layout.name);
 
 /** Maior id registrado. O Zod e o histórico usam este teto em vez de um número fixo. */
-export const MAX_LAYOUT_ID = Math.max(...CAMPAIGN_LAYOUTS.map((layout) => layout.id));
+export const MAX_LAYOUT_ID = Math.max(...CAMPAIGN_LAYOUTS.map((layout) => layout.id), ...squareNicheTemplates.map((template) => template.id));
 
 export function isCampaignLayout(layout: number): boolean {
   return Number.isInteger(layout) && CAMPAIGN_LAYOUTS.some((item) => item.id === layout);

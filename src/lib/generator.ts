@@ -1,3 +1,4 @@
+import { squareNicheTemplates } from "./square-niche-templates";
 import fs from "node:fs";
 import path from "node:path";
 import { calculateWeekSchedule, formatWeekRange } from "./date-utils";
@@ -497,8 +498,11 @@ export function generateWeek(
 
   const seed = options.seed?.trim() || defaultSeed(company, startDate);
   const format = normalizePostFormat(options.format);
+  const squareTemplates = format === "square"
+    ? squareNicheTemplates.filter((template) => template.nicheId === company.nicheId)
+    : [];
   const { selected, source } = selectWeeklyTemplates(
-    nichePosts,
+    [...nichePosts, ...squareTemplates],
     genericPosts,
     company.toneId,
     slugBase,
@@ -572,6 +576,7 @@ export function generateWeek(
     const badgeText = clampText(template.theme, 2, 24, daySchedule.shortDay);
     const themeKey = template.theme.trim();
     const templateSlug = template.slug;
+    const square = squareTemplates.find((entry) => entry.theme === themeKey && entry.id !== history.previousLayouts?.[i]);
 
     selectedPosts.push({
       id: `post-${i}-${daySchedule.isoDate}`,
@@ -586,8 +591,8 @@ export function generateWeek(
       cta,
       caption,
       hashtags,
-      layout: layoutPlan.layouts[i],
-      layoutCategory: layoutPlan.categories[i],
+      layout: square?.id ?? layoutPlan.layouts[i],
+      layoutCategory: square?.category ?? layoutPlan.categories[i],
       format,
       generationSeed: seed,
       imageUrl: packPhotos[i] || packPhotos[0],
