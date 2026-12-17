@@ -17,6 +17,8 @@ export interface PreviewPostItem {
   layout?: number;
   format?: PostFormat;
   seed?: string;
+  status?: "completed" | "failed";
+  errorMessage?: string;
   imageUrl?: string | null;
   signedUrl?: string | null;
 }
@@ -65,11 +67,11 @@ export function PostPreviewModal({ post, onClose, onDownload }: PostPreviewModal
             <img
               src={post.signedUrl || post.imageUrl || ""}
               alt={post.headline}
-              className="max-h-[380px] md:max-h-[500px] w-auto object-contain rounded-lg border border-[rgba(255,255,255,0.08)] shadow-lg"
+              className="max-h-[40dvh] md:max-h-[75dvh] max-w-full w-auto object-contain rounded-lg border border-[rgba(255,255,255,0.08)] shadow-lg"
             />
           ) : (
-            <div className="w-full aspect-square rounded-lg bg-[rgba(255,255,255,0.02)] border border-[rgba(255,255,255,0.08)] flex items-center justify-center text-xs text-[#8a8f98]">
-              Arte em processamento
+            <div style={{ aspectRatio: `${dimensions.width} / ${dimensions.height}` }} className="max-h-[40dvh] md:max-h-[75dvh] w-auto max-w-full rounded-lg bg-[rgba(255,255,255,0.02)] border border-[rgba(255,255,255,0.08)] flex items-center justify-center text-xs text-[#8a8f98]">
+              {post.status === "failed" ? "Falha na geração da arte" : "Arte indisponível"}
             </div>
           )}
         </div>
@@ -85,17 +87,16 @@ export function PostPreviewModal({ post, onClose, onDownload }: PostPreviewModal
               <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[rgba(255,255,255,0.05)] text-[#d0d6e0] border border-[rgba(255,255,255,0.08)]">
                 Tema: {post.theme}
               </span>
-              {post.format && (
-                <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[rgba(255,255,255,0.05)] text-[#d0d6e0] border border-[rgba(255,255,255,0.08)]">
+              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[rgba(255,255,255,0.05)] text-[#d0d6e0] border border-[rgba(255,255,255,0.08)]">
                   {`${dimensions.width}×${dimensions.height}`}
-                </span>
-              )}
+              </span>
             </div>
 
             {post.seed && (
               <p className="text-[10px] font-mono text-[#62666d] break-all">Configuração reproduzível: {post.seed}</p>
             )}
 
+            {post.status === "failed" && <p className="text-xs text-red-400">{post.errorMessage || "A arte não foi renderizada."}</p>}
             {/* Headline & Subheadline */}
             <div>
               <h3 className="text-lg font-bold text-[#f7f8f8] leading-snug">
@@ -165,7 +166,8 @@ export function PostPreviewModal({ post, onClose, onDownload }: PostPreviewModal
             <button
               type="button"
               onClick={() => onDownload(post)}
-              className="flex-1 h-9 rounded-md bg-[#5e6ad2] hover:bg-[#7170ff] text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs"
+              disabled={post.status === "failed"}
+              className="flex-1 h-9 rounded-md disabled:opacity-40 disabled:cursor-not-allowed bg-[#5e6ad2] hover:bg-[#7170ff] text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs"
             >
               <DownloadIcon className="size-3.5" />
               <span>Baixar PNG</span>
