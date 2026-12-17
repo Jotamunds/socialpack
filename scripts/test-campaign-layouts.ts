@@ -88,3 +88,25 @@ assert.ok(sawLegacy, "Pacotes novos devem voltar a usar os layouts L0–L6.");
 assert.ok(sawCampaign, "Pacotes novos devem continuar usando os desenhos de campanha.");
 
 console.log("Campaign layout selection: OK");
+
+for (const [categoryId, nicheId, targetIds] of [
+  ["varejo", "pet-shop", [36, 37, 38]],
+  ["automotivo", "oficina-mecanica", [39, 40, 41, 42]],
+] as const) {
+  const seen = new Set<number>();
+  const profile = { ...company, categoryId, nicheId };
+  for (let i = 0; i < 16; i++) {
+    const seed = "niche-square-" + i;
+    const pack = generateWeek(profile, "2026-12-14", {}, { seed, format: "square" });
+    assert.equal(new Set(pack.posts.map(post => layoutDesignKey(post.layout))).size, 7);
+    for (const post of pack.posts.filter(post => post.layout >= 36)) {
+      assert.ok(targetIds.some(id => id === post.layout));
+      seen.add(post.layout);
+    }
+  }
+  assert.deepEqual([...seen].sort(), [...targetIds]);
+  for (const format of ["portrait", "story"] as const) {
+    const pack = generateWeek(profile, "2026-12-14", {}, { format, seed: "format-isolation" });
+    assert.ok(pack.posts.every(post => post.layout < 36));
+  }
+}
