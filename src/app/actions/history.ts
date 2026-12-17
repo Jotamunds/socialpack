@@ -7,6 +7,7 @@ import {
   assertOwnedStoragePath,
   getOwnedStoragePathOrNull,
 } from "@/lib/storage-path";
+import { getSavedPostFormat, type PostFormat } from "@/lib/post-format";
 import { sanitizePublicErrorMessage } from "@/lib/public-error";
 import { assertValidSubscription } from "@/lib/supabase/subscription-guard";
 import {
@@ -28,6 +29,8 @@ export interface HistoryPostItem {
   caption: string;
   hashtags: string[];
   layout: number;
+  format: PostFormat;
+  seed?: string;
   status: "completed" | "failed" | "processing" | "pending";
   storage_path: string | null;
   image_storage_path: string | null;
@@ -109,6 +112,8 @@ export async function getHistoryPostsAction(rawFilters?: unknown): Promise<{
           caption: p.caption,
           hashtags: Array.isArray(p.hashtags) ? p.hashtags : [],
           layout: p.layout ?? 0,
+          format: getSavedPostFormat(p.generation_config),
+          seed: typeof p.generation_config?.seed === "string" ? p.generation_config.seed : undefined,
           status: p.status,
           storage_path: p.storage_path,
           image_storage_path: p.image_storage_path,
